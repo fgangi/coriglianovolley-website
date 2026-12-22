@@ -43,8 +43,10 @@ export const classificaQuery = groq`*[_type == "classifica"] | order(aggiornataA
   titolo, aggiornataAl, soloManuale, modalita, immagine, righe, linkUfficiale
 }`;
 
-export const rosterQuery = groq`*[_type == "giocatore"] | order(ordine asc, numero asc){
-  _id, nome, cognome, numero, ruolo, foto, annoNascita, altezza, nazionalita, bio, schedaUfficiale
+// Chi ha lasciato la squadra (dataUscita) va in fondo, dentro il suo ruolo:
+// prima la rosa attuale, come nei roster della Lega.
+export const rosterQuery = groq`*[_type == "giocatore"] | order(defined(dataUscita) asc, ordine asc, numero asc){
+  _id, nome, cognome, numero, ruolo, foto, annoNascita, altezza, nazionalita, bio, schedaUfficiale, dataArrivo, dataUscita
 }`;
 
 export const staffQuery = groq`*[_type == "staff"] | order(ordine asc, nome asc){

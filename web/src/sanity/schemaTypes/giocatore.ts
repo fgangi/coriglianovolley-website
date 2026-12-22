@@ -56,6 +56,24 @@ export const giocatore = defineType({
       type: 'url',
       description: 'Pagina del giocatore sul sito della Lega, es. https://www.legavolley.it/player/IUR-SIM-05. Nella pagina Squadra la scheda del giocatore la apre in una nuova finestra.',
     }),
+    // Mercato a stagione in corso: come nei roster della Lega, chi lascia la
+    // squadra resta in elenco con la data e chi arriva mostra da quando c'è.
+    defineField({
+      name: 'dataArrivo',
+      title: 'In squadra dal',
+      type: 'date',
+      options: { dateFormat: 'DD/MM/YYYY' },
+      description: 'Solo per chi arriva a stagione iniziata. Sulla scheda compare "A partire dal …".',
+    }),
+    defineField({
+      name: 'dataUscita',
+      title: 'In squadra fino al',
+      type: 'date',
+      options: { dateFormat: 'DD/MM/YYYY' },
+      description: 'Per chi lascia la squadra a stagione in corso. Sulla scheda compare "Fino al …" e il giocatore va in fondo al suo ruolo. Per toglierlo del tutto, elimina il giocatore.',
+      validation: (r) => r.custom((fine, ctx: any) =>
+        !fine || !ctx.document?.dataArrivo || fine >= ctx.document.dataArrivo ? true : 'Deve essere dopo la data di arrivo'),
+    }),
     defineField({
       name: 'ordine',
       title: 'Ordine di visualizzazione',
