@@ -12,8 +12,8 @@ import { img } from '../lib/sanity';
  * Con `esterno` il link porta fuori dal sito (la scheda ufficiale sulla Lega):
  * si apre in una nuova finestra e sotto al ruolo lo dice, per non sorprendere.
  *
- * Mercato: con dataArrivo / dataUscita dal pannello, sotto al ruolo compare
- * "A partire dal …" o "Fino al …", ovunque compaia la scheda.
+ * Mercato: con dataArrivo / dataUscita dal pannello compare,
+ * in una fascia alla base della foto "A partire dal …" o "Fino al …".
  */
 interface Props { p: any; href?: string; dettagli?: boolean; esterno?: boolean }
 const { p, href, dettagli = false, esterno = false } = Astro.props;
@@ -37,11 +37,11 @@ const Tag = href ? 'a' : 'div';
   <div class="sg-foto">
     {foto ? <img src={foto} alt={`${p.nome ?? ''} ${p.cognome ?? ''}`.trim()} loading="lazy" /> : <div class="sg-vuota" aria-hidden="true"></div>}
     {p.numero != null && <span class="sg-num">{p.numero}</span>}
+    {mercato && <span class={`sg-mercato ${mercato.classe}`}>{mercato.testo}</span>}
   </div>
   <div class="sg-info">
     <strong class="sg-nome">{dettagli && p.nome && <span class="sg-nome-proprio">{p.nome} </span>}{p.cognome}</strong>
     <span class="tag">{RUOLI[p.ruolo] ?? ''}</span>
-    {mercato && <span class={`sg-mercato ${mercato.classe}`}><span class="sg-punto" aria-hidden="true"></span>{mercato.testo}</span>}
     {dettagli && (p.annoNascita || p.altezza || p.nazionalita) && (
       <dl class="sg-dati">
         {p.annoNascita && <div><dt>Anno di nascita</dt><dd class="tabnums">{p.annoNascita}</dd></div>}
@@ -97,15 +97,19 @@ const Tag = href ? 'a' : 'div';
   /* Sul telefono le schede sono a due colonne: anno, altezza e nazionalità
      non ci stanno in modo leggibile e restano visibili da tablet in su. */
   @media (max-width: 639px) { .sg-dati { display: none; } }
-  /* Mercato a stagione in corso: visibile anche sul telefono (a differenza dei
-     dati sopra), perché dice se il giocatore è ancora in rosa. Rosso chi
-     arriva, grigio chi è partito: la foto resta com'è. */
-  .sg-mercato { margin-top: 6px; display: flex; align-items: baseline; gap: 6px;
-    font-size: .8rem; font-weight: 650; line-height: 1.3; color: var(--ink-soft); }
-  .sg-punto { flex: none; width: .5rem; height: .5rem; border-radius: 50%; transform: translateY(-1px); }
-  .arrivo .sg-punto { background: var(--accent); }
-  .uscita .sg-punto { border: 1.5px solid var(--ink-faint); }
-  .uscita { color: var(--ink-faint); }
+  /* Mercato a stagione in corso: fascia alla base della foto. Sta sopra
+     l'immagine, che ha altezza fissa, quindi non allunga la scheda e le schede
+     della fila restano allineate (come riga sotto al ruolo le sfalsava).
+     Rossa chi arriva, nera chi è partito. Maiuscolo, quindi condensato. */
+  .sg-mercato { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    padding: 7px 8px; text-align: center; color: #fff;
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: 1rem; letter-spacing: .02em; line-height: 1; white-space: nowrap;
+    /* Sulle schede strette (telefono, due colonne) il testo scala con la foto
+       invece di uscire dalla fascia; la foto fa già da contenitore (cqw). */
+    font-size: min(1rem, 9.5cqw); overflow: hidden; text-overflow: ellipsis; }
+  .sg-mercato.arrivo { background: var(--accent); }
+  .sg-mercato.uscita { background: rgba(20, 16, 17, .82); }
   /* Rimanda alla scheda ufficiale: in fondo, discreto, rosso al passaggio */
   .sg-esterno { margin-top: 8px; font-size: .8rem; font-weight: 700; color: var(--ink-faint); }
   a.scheda-g:hover .sg-esterno { color: var(--accent-strong); }
